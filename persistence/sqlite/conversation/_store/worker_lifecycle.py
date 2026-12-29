@@ -35,6 +35,25 @@ def insert_session_row_in_transaction(
             and model_config.get("_reset_from") is not None
             and model_config.get("_delegate_from") is not None):
         model_config = {key: value for key, value in model_config.items() if key != "_delegate_from"}
+
+    # Branch rows can be created in two phases: a caller may first publish a bare row
+    # and then upsert it with the branch marker. Protect the parent's rejected-thinking
+    # fingerprints in both cases, and make the inherited values authoritative over any
+    # caller-provided conflicting values.
+    branch_inherited = None
+    if (parent_session_id and isinstance(model_config, dict)
+            and model_config.get("_branched_from") == parent_session_id):
+        from persistence.sqlite.conversation._store.compression import (
+            _BRANCH_MODEL_CONFIG_KEYS, branch_model_config,
+        )
+        parent = conn.execute('SELECT model_config FROM sessions WHERE id=?', (parent_session_id,)).fetchone()
+        model_config = branch_model_config(parent[0] if parent else None, model_config)
+        branch_inherited = {
+            key: model_config[key]
+            for key in _BRANCH_MODEL_CONFIG_KEYS
+            if key in model_config
+        }
+
     system_prompt_hash = holder._store_system_prompt(conn, system_prompt)
     conn.execute(
         """INSERT INTO sessions (
@@ -90,6 +109,15 @@ def insert_session_row_in_transaction(
             display_name, time.time(),
         ),
     )
+    if prior is not None and branch_inherited:
+        from persistence.sqlite.conversation._store.sessions import _parse_model_config
+        current = conn.execute('SELECT model_config FROM sessions WHERE id=?', (session_id,)).fetchone()
+        merged = _parse_model_config(current[0] if current else None)
+        merged.update(branch_inherited)
+        conn.execute(
+            'UPDATE sessions SET model_config=? WHERE id=?',
+            (json.dumps(merged), session_id),
+        )
     # An existing row keeps the prompt it had: the text stored above then belongs to nobody.
     drop_prompts_if_unreferenced(conn, system_prompt_hash)
     if parent_session_id:
