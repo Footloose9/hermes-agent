@@ -35,6 +35,7 @@ from hypothesis import HealthCheck, Phase, given, settings, strategies as st
 from agent.anthropic_thinking_replay import rejected_thinking_fingerprints as _stored_set
 from persistence.conversation.messages import NewMessage
 from persistence.conversation.sessions import NewSession, SessionLineageKind
+from persistence.sqlite.conversation._store.compression import branch_model_config
 from persistence.workers.vocabulary import ANTHROPIC_REJECTED_THINKING_MODEL_CONFIG_KEY as KEY
 from persistence_assembly import open_persistence, profile_scope
 from tests.fixtures.signed_thinking import (
@@ -63,6 +64,16 @@ def _store() -> Iterator[Any]:
             yield store
         finally:
             store.close()
+
+
+def test_parent_rejected_thinking_state_overrides_conflicting_child_config():
+    parent = {KEY: ["parent-fingerprint"]}
+    child = {KEY: ["child-fingerprint"], "max_iterations": 9}
+
+    result = branch_model_config(parent, child)
+
+    assert result[KEY] == parent[KEY]
+    assert result["max_iterations"] == 9
 
 
 def rejected_thinking_fingerprints(store: Any, session_id: str) -> set[str]:
