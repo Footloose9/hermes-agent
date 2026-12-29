@@ -224,6 +224,17 @@ async function sweep(): Promise<void> {
     }
   }
 
+  for (const row of status.servers) {
+    const key = row.name.toLowerCase()
+    const iconUrl = typeof row.icon_url === 'string' && row.icon_url.trim() ? row.icon_url.trim() : undefined
+    const iconUrlDark =
+      typeof row.icon_url_dark === 'string' && row.icon_url_dark.trim() ? row.icon_url_dark.trim() : undefined
+
+    if (iconUrl || iconUrlDark) {
+      logoMap[key] = { ...logoMap[key], iconUrl, iconUrlDark }
+    }
+  }
+
   setMcpServerLogos(logoMap)
 
   for (const row of status.servers) {

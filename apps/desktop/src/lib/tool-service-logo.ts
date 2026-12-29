@@ -382,6 +382,7 @@ export function toolServiceSubject(
 
     return {
       iconUrl: meta?.iconUrl,
+      iconUrlDark: meta?.iconUrlDark,
       name: mcp.server,
       title: connectorTitle(mcp.server),
       url: meta?.url
