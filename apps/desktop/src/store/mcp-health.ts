@@ -183,6 +183,54 @@ function recordResult(sourceKey: string, name: string, status: McpHealthStatus):
   })
 }
 
+function buildServerLogoMap(
+  servers: Record<string, McpServerEntry>,
+  rows: readonly RuntimeRow[]
+): Record<string, McpServerLogoInfo> {
+  const logoMap: Record<string, McpServerLogoInfo> = {}
+
+  for (const [name, server] of Object.entries(servers)) {
+    const url = typeof server.url === 'string' ? server.url.trim() : ''
+
+    if (url) {
+      logoMap[name.toLowerCase()] = { url }
+    }
+  }
+
+  for (const row of rows) {
+    const iconUrl = typeof row.icon_url === 'string' ? row.icon_url.trim() : ''
+    const iconUrlDark = typeof row.icon_url_dark === 'string' ? row.icon_url_dark.trim() : ''
+
+    if (iconUrl || iconUrlDark) {
+      const key = row.name.toLowerCase()
+      logoMap[key] = { ...logoMap[key], iconUrl: iconUrl || undefined, iconUrlDark: iconUrlDark || undefined }
+    }
+  }
+
+  return logoMap
+}
+
+function scheduleSettleRetry(epoch: number, hasPendingDiscovery: boolean): void {
+  if (!hasPendingDiscovery) {
+    settleRetries = 0
+
+    return
+  }
+
+  if (settleRetries >= MAX_SETTLE_RETRIES || settleTimer !== null) {
+    return
+  }
+
+  settleRetries += 1
+  settleTimer = setTimeout(() => {
+    settleTimer = null
+
+    if (epoch === sweepEpoch && $gatewayState.get() === 'open') {
+      queueSweep()
+    }
+  }, SETTLE_RETRY_MS)
+}
+
 async function sweep(): Promise<void> {
   const epoch = sweepEpoch
   // Both reads go to ONE source: the config and the runtime status must come
@@ -220,26 +268,7 @@ async function sweep(): Promise<void> {
   // getServers drops non-object entries (a bare `name:` in config.yaml parses
   // as `null`), so the lookups below never read off a null entry.
   const servers = getServers(config)
-  const logoMap: Record<string, McpServerLogoInfo> = {}
-
-  for (const [name, server] of Object.entries(servers)) {
-    if (typeof server.url === 'string' && server.url.trim()) {
-      logoMap[name.toLowerCase()] = { url: server.url.trim() }
-    }
-  }
-
-  for (const row of status.servers) {
-    const key = row.name.toLowerCase()
-    const iconUrl = typeof row.icon_url === 'string' && row.icon_url.trim() ? row.icon_url.trim() : undefined
-    const iconUrlDark =
-      typeof row.icon_url_dark === 'string' && row.icon_url_dark.trim() ? row.icon_url_dark.trim() : undefined
-
-    if (iconUrl || iconUrlDark) {
-      logoMap[key] = { ...logoMap[key], iconUrl, iconUrlDark }
-    }
-  }
-
-  setMcpServerLogos(logoMap)
+  setMcpServerLogos(buildServerLogoMap(servers, status.servers))
 
   let hasPendingDiscovery = false
 
@@ -258,18 +287,7 @@ async function sweep(): Promise<void> {
   // Boot MCP discovery can still be connecting when the first sweep runs; a
   // short bounded follow-up picks up newly-connected servers' advertised icons
   // and health without waiting for the 30-minute timer.
-  if (hasPendingDiscovery && settleRetries < MAX_SETTLE_RETRIES && settleTimer === null) {
-    settleRetries += 1
-    settleTimer = setTimeout(() => {
-      settleTimer = null
-
-      if (epoch === sweepEpoch && $gatewayState.get() === 'open') {
-        queueSweep()
-      }
-    }, SETTLE_RETRY_MS)
-  } else if (!hasPendingDiscovery) {
-    settleRetries = 0
-  }
+  scheduleSettleRetry(epoch, hasPendingDiscovery)
 }
 
 function queueSweep(): void {
