@@ -121,7 +121,7 @@ jobs:
       - name: Restore the git seed
         if: runner.os == 'macOS'
         id: git-seed
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ${{ runner.temp }}/git-seed
           key: git-seed-never-exact
@@ -153,7 +153,7 @@ jobs:
           rm -rf "$seed"
 
       - name: Checkout code
-        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+        uses: useblacksmith/checkout@v1.8.1
         with:
           ref: ${{ inputs.commit }}
 
@@ -172,7 +172,7 @@ jobs:
       - name: Look up today's git seed (main only)
         if: steps.git-seed-today.outputs.key != ''
         id: git-seed-probe
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ${{ runner.temp }}/git-seed
           key: ${{ steps.git-seed-today.outputs.key }}
@@ -196,7 +196,7 @@ jobs:
 
       - name: Save today's git seed (main only)
         if: steps.git-seed-today.outputs.key != '' && steps.git-seed-probe.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           path: ${{ runner.temp }}/git-seed
           key: ${{ steps.git-seed-today.outputs.key }}
@@ -236,7 +236,7 @@ jobs:
         # The ``os-`` prefix keeps tests.yml's ``test-durations-`` restore-key from
         # matching these entries and this one from matching tests.yml's. PRs read, only
         # main writes; no cache means today's path order.
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: test_durations.json
           key: os-test-durations-never-exact
@@ -338,7 +338,7 @@ jobs:
         # As in tests.yml: the runner writes only green first-attempt durations, and a
         # red test step skips this, so a hang on main cannot ratchet its own bound.
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('test_durations.json') != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           path: test_durations.json
           key: os-test-durations-${{ matrix.marker }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -368,7 +368,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout code
-        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+        uses: useblacksmith/checkout@v1.8.1
         with:
           ref: ${{ inputs.commit }}
 
@@ -390,7 +390,7 @@ jobs:
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts\ci\warm_powershell_module_cache.ps1
 
       - name: Restore per-file duration cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: test_durations.json
           key: os-test-durations-never-exact
@@ -436,7 +436,7 @@ jobs:
 
       - name: Save per-file duration cache (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('test_durations.json') != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           path: test_durations.json
           key: os-test-durations-windows-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -478,7 +478,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout code
-        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+        uses: useblacksmith/checkout@v1.8.1
         with:
           ref: ${{ inputs.commit }}
 

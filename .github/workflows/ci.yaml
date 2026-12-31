@@ -105,7 +105,7 @@ jobs:
       # (ls-remote of ~3,800 refs, then a repack), 1-38 s with a 9 s mean, and this job sits
       # in front of every lane. A depth-1 blobless sparse fetch of these paths gains nothing
       # from the mirror.
-      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+      - uses: actions/checkout@main
         with:
           ref: ${{ inputs.commit }}
           persist-credentials: false
@@ -439,7 +439,7 @@ jobs:
     steps:
       # Upstream sparse checkout of the gate's scripts, for the same reason as detect's: the
       # Blacksmith checkout's post step (1-49 s, 9 s mean) ran last and held this check open.
-      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+      - uses: actions/checkout@main
         with:
           ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
@@ -491,7 +491,7 @@ jobs:
         if: always() && github.event_name == 'pull_request'
         continue-on-error: true
         timeout-minutes: 2
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ci-timings-baseline.json
           # Prefix-match: exact key will never hit (run_id differs), so
@@ -519,7 +519,7 @@ jobs:
         # Advisory report — artifact-service blips must not fail the job.
         continue-on-error: true
         timeout-minutes: 2
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@v7.0.1
         id: ci-timings-html
         with:
           path: ci-timings-report.html
@@ -543,7 +543,7 @@ jobs:
         if: always() && hashFiles('review-status.json') != ''
         continue-on-error: true
         timeout-minutes: 2
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: review-status-ci-timings
           path: review-status.json
@@ -579,7 +579,7 @@ jobs:
         if: always() && hashFiles('ci-budgets-status/review-status.json') != ''
         continue-on-error: true
         timeout-minutes: 2
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: review-status-ci-budgets
           path: ci-budgets-status/review-status.json
@@ -601,7 +601,7 @@ jobs:
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('ci-timings-baseline.json') != ''
         continue-on-error: true
         timeout-minutes: 2
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           path: ci-timings-baseline.json
           key: ci-timings-baseline-${{ github.run_id }}
