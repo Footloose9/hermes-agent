@@ -110,7 +110,9 @@ def branch_model_config(parent_model_config: Any, model_config: dict[str, Any]) 
     the transaction that creates the child row."""
     from persistence.sqlite.conversation._store.sessions import _parse_model_config
     parent = _parse_model_config(parent_model_config)
-    return {**{key: parent[key] for key in _BRANCH_MODEL_CONFIG_KEYS if key in parent}, **model_config}
+    # Protected state inherited from the parent must win over caller-supplied child config.
+    inherited = {key: parent[key] for key in _BRANCH_MODEL_CONFIG_KEYS if key in parent}
+    return {**model_config, **inherited}
 
 
 def _walk_compression_chain(session_id: str, step) -> list[str]:
