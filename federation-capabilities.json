@@ -1,0 +1,50 @@
+{
+  "schema_version": "public-integrity.federation-capabilities.v1",
+  "repository": "Footloose9/hermes-agent",
+  "default_branch": "main",
+  "role": "owned upstream fork and Hermes Agent dogfood source",
+  "side_effect_policy": "manual-opt-in",
+  "surfaces": [
+    {
+      "kind": "skills",
+      "path": "skills",
+      "visibility": "public"
+    },
+    {
+      "kind": "source",
+      "path": "hermes_agent",
+      "visibility": "public"
+    },
+    {
+      "kind": "tests",
+      "path": "tests",
+      "visibility": "public"
+    },
+    {
+      "kind": "scripts",
+      "path": "scripts",
+      "visibility": "public"
+    },
+    {
+      "kind": "package",
+      "path": "package.json",
+      "visibility": "public"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "hermes-agent-check",
+      "kind": "native-ci",
+      "path": "package.json",
+      "command": "pnpm run check",
+      "runtime": "node26+pnpm12",
+      "side_effects": "local-output-only"
+    }
+  ],
+  "dogfood": {
+    "mode": "contract-first",
+    "fixture_policy": "central-synthetic-fixtures",
+    "consumer_selection": "central-federation-manifest",
+    "promotion": "never-implicit"
+  }
+}
