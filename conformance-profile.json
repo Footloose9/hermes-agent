@@ -1,0 +1,76 @@
+{
+  "schema_version": "agent-conformance-lab.repository-conformance-profile.v1",
+  "repository": {
+    "full_name": "Footloose9/hermes-agent",
+    "default_branch": "main",
+    "visibility": "public",
+    "role": "owned upstream fork and Hermes Agent dogfood source",
+    "publication_status": "proposed",
+    "canonicality": "public-research"
+  },
+  "lineage": {
+    "kind": "fork",
+    "upstream_refs": [],
+    "local_changes_summary": "Federation contract metadata only; domain behavior and runtime code are unchanged. Upstream identity is not asserted by this profile.",
+    "reviewed_commit": "340eef0ae1d674dd6607f25c910ce6b34ee83d49"
+  },
+  "license": {
+    "spdx_expression": null,
+    "license_file": "LICENSE",
+    "reuse_status": "declared-unverified",
+    "notes": "The root LICENSE path was observed. This profile intentionally does not assert a specific SPDX expression without a repository-specific license review."
+  },
+  "boundary": {
+    "public_artifacts": [
+      "source code",
+      "public documentation",
+      "sanitized fixtures and reports where declared",
+      "public governance declarations"
+    ],
+    "excluded_material": [
+      "credentials",
+      "private prompts",
+      "private conversations",
+      "wallet material",
+      "unrestricted endpoints",
+      "unreviewed raw traces"
+    ],
+    "private_dependency": false,
+    "side_effect_policy": "manual-opt-in"
+  },
+  "interfaces": [
+    {
+      "name": "Hermes Agent package checks",
+      "kind": "cli",
+      "version_or_revision": "repository-defined",
+      "evidence_status": "observed",
+      "notes": "Root package.json declares pnpm run check and Node >=26 / pnpm ^12."
+    }
+  ],
+  "evidence": {
+    "classes": [
+      "observed",
+      "reproduced",
+      "derived",
+      "proposed",
+      "unknown"
+    ],
+    "test_commands": [
+      "pnpm install --frozen-lockfile",
+      "pnpm run check"
+    ],
+    "last_reviewed_commit": "340eef0ae1d674dd6607f25c910ce6b34ee83d49",
+    "limitations": [
+      "This is a repository declaration, not external certification.",
+      "Declared commands are contract metadata; this federation contract does not execute them.",
+      "Capabilities remain bounded by the repository revision and declared paths."
+    ]
+  },
+  "governance": {
+    "security_policy": "SECURITY.md",
+    "contributing": "CONTRIBUTING.md",
+    "citation": null,
+    "codeowners": null,
+    "integrity_review": "not-reviewed"
+  }
+}
